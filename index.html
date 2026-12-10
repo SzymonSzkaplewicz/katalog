@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katalog książek</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+    #lista li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>Katalog książek</h1>
+
+  <section id="ekran-lista">
+    <h2>Lista</h2>
+    <ul id="lista"></ul>
+    <!-- WŁASNĄ RĘKĄ: zdarzenie
+         Tu uczeń sam dodaje przycisk „Policz”, który pokazuje, ile pozycji jest w katalogu.
+         Ten fragment pisze uczeń, nie agent. -->
+  </section>
+
+  <script>
+    var POCZATKOWE = [
+      { id: 1, tytul: "Lalka", autor: "Bolesław Prus", rok: 1890, opis: "Powieść o Stanisławie Wokulskim i Warszawie końca XIX wieku." },
+      { id: 2, tytul: "Solaris", autor: "Stanisław Lem", rok: 1961, opis: "Naukowcy badają ocean planety, który wydaje się myśleć." },
+      { id: 3, tytul: "Ferdydurke", autor: "Witold Gombrowicz", rok: 1937, opis: "Trzydziestolatek zostaje z powrotem posłany do szkoły." }
+    ];
+
+    function wczytaj() {
+      var zapisane = localStorage.getItem("katalog");
+      return zapisane ? JSON.parse(zapisane) : POCZATKOWE;
+    }
+
+    function pokazListe() {
+      var lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      wczytaj().forEach(function (p) {
+        var li = document.createElement("li");
+        li.textContent = p.tytul + " — " + p.autor + " (" + p.rok + ")";
+        lista.appendChild(li);
+      });
+    }
+
+    // WŁASNĄ RĘKĄ: zdarzenie — tu uczeń dopisuje obsługę kliknięcia przycisku „Policz”
+
+    pokazListe();
+  </script>
+</body>
+</html>
