@@ -6,7 +6,8 @@
   <title>Katalog książek</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
-    #lista li { margin: 6px 0; }
+    #lista li { margin: 6px 0; cursor: pointer; }
+    #formularz label { display: block; margin: 8px 0; }
   </style>
 </head>
 <body>
@@ -15,9 +16,30 @@
   <section id="ekran-lista">
     <h2>Lista</h2>
     <ul id="lista"></ul>
+    <button id="przycisk-dodaj">Dodaj książkę</button>
     <!-- WŁASNĄ RĘKĄ: zdarzenie
          Tu uczeń sam dodaje przycisk „Policz”, który pokazuje, ile pozycji jest w katalogu.
          Ten fragment pisze uczeń, nie agent. -->
+  </section>
+
+  <section id="ekran-szczegoly" hidden>
+    <h2 id="szczegoly-tytul"></h2>
+    <p>Autor: <span id="szczegoly-autor"></span></p>
+    <p>Rok wydania: <span id="szczegoly-rok"></span></p>
+    <p id="szczegoly-opis"></p>
+    <button class="wroc">Wróć do listy</button>
+  </section>
+
+  <section id="ekran-formularz" hidden>
+    <h2>Nowa książka</h2>
+    <form id="formularz">
+      <label>Tytuł <input name="tytul" required></label>
+      <label>Autor <input name="autor" required></label>
+      <label>Rok wydania <input name="rok" type="number" required></label>
+      <label>Opis <textarea name="opis"></textarea></label>
+      <button type="submit">Dodaj</button>
+      <button type="button" class="wroc">Anuluj</button>
+    </form>
   </section>
 
   <script>
@@ -32,15 +54,54 @@
       return zapisane ? JSON.parse(zapisane) : POCZATKOWE;
     }
 
+    function zapisz(katalog) {
+      localStorage.setItem("katalog", JSON.stringify(katalog));
+    }
+
+    // Pokazuje jedną sekcję (ekran), a pozostałe chowa.
+    function pokazEkran(id) {
+      document.querySelectorAll("section").forEach(function (s) {
+        s.hidden = s.id !== id;
+      });
+    }
+
     function pokazListe() {
       var lista = document.getElementById("lista");
       lista.innerHTML = "";
       wczytaj().forEach(function (p) {
         var li = document.createElement("li");
         li.textContent = p.tytul + " — " + p.autor + " (" + p.rok + ")";
+        li.addEventListener("click", function () { pokazSzczegoly(p); });
         lista.appendChild(li);
       });
     }
+
+    function pokazSzczegoly(p) {
+      document.getElementById("szczegoly-tytul").textContent = p.tytul;
+      document.getElementById("szczegoly-autor").textContent = p.autor;
+      document.getElementById("szczegoly-rok").textContent = p.rok;
+      document.getElementById("szczegoly-opis").textContent = p.opis || "Brak opisu.";
+      pokazEkran("ekran-szczegoly");
+    }
+
+    document.getElementById("przycisk-dodaj").addEventListener("click", function () {
+      document.getElementById("formularz").reset();
+      pokazEkran("ekran-formularz");
+    });
+
+    document.querySelectorAll(".wroc").forEach(function (przycisk) {
+      przycisk.addEventListener("click", function () { pokazEkran("ekran-lista"); });
+    });
+
+    document.getElementById("formularz").addEventListener("submit", function (e) {
+      e.preventDefault(); // bez tego przeglądarka przeładowałaby stronę
+      var f = e.target;
+      var katalog = wczytaj();
+      katalog.push({ id: Date.now(), tytul: f.tytul.value, autor: f.autor.value, rok: Number(f.rok.value), opis: f.opis.value });
+      zapisz(katalog);
+      pokazListe();
+      pokazEkran("ekran-lista");
+    });
 
     // WŁASNĄ RĘKĄ: zdarzenie — tu uczeń dopisuje obsługę kliknięcia przycisku „Policz”
 
